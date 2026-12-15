@@ -1,7 +1,7 @@
-import type { MemberPayload, MemberPatches } from '@/lib/types/apiRequests';
-import type { Member, WorkflowPreview } from '@/lib/types/apiResponses';
-import axios from '@/lib/clients/axios';
-import config from '@/lib/config';
+import type { MemberPayload, MemberPatches } from "@/lib/types/apiRequests";
+import type { Member, WorkflowPreview } from "@/lib/types/apiResponses";
+import axios from "@/lib/clients/axios";
+import config from "@/lib/config";
 
 /**
  * Get all members
@@ -29,7 +29,9 @@ export const getMember = async (id: number): Promise<Member> => {
  * @param member Member to be created
  * @returns Workflow preview with a confirmation ID
  */
-export const previewCreateMember = async (member: MemberPayload): Promise<WorkflowPreview> => {
+export const previewCreateMember = async (
+  member: MemberPayload,
+): Promise<WorkflowPreview> => {
   const requestUrl = `${config.api.baseUrl}${config.api.endpoints.member.previewCreate}`;
   const response = await axios.post<WorkflowPreview>(requestUrl, member);
   return response.data;
@@ -55,7 +57,9 @@ export const previewUpdateMember = async (
  * @param id Member ID
  * @returns Workflow preview with a confirmation ID
  */
-export const previewDeleteMember = async (id: number): Promise<WorkflowPreview> => {
+export const previewDeleteMember = async (
+  id: number,
+): Promise<WorkflowPreview> => {
   const requestUrl = `${config.api.baseUrl}${config.api.endpoints.member.member}/${id}/delete-preview`;
   const response = await axios.post<WorkflowPreview>(requestUrl);
   return response.data;
@@ -106,7 +110,10 @@ export const updateMember = async (
  * @param id Member ID
  * @param confirmationId Workflow confirmation ID from a preview
  */
-export const deleteMember = async (id: number, confirmationId?: string): Promise<void> => {
+export const deleteMember = async (
+  id: number,
+  confirmationId?: string,
+): Promise<void> => {
   const requestUrl = `${config.api.baseUrl}${config.api.endpoints.member.member}/${id}`;
   await axios.delete(requestUrl, {
     headers: confirmationId

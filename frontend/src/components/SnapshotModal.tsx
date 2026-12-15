@@ -275,5 +275,4 @@ function SnapshotModal({
     </Modal>
   );
 }
-
 export default SnapshotModal;

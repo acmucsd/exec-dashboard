@@ -66,5 +66,4 @@ function WorkflowModal({
     </Modal>
   );
 }
-
 export default WorkflowModal;
