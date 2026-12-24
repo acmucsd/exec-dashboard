@@ -1,7 +1,7 @@
-import type { MemberPayload, MemberPatches } from "@/lib/types/apiRequests";
-import type { Member, WorkflowPreview } from "@/lib/types/apiResponses";
-import axios from "@/lib/clients/axios";
-import config from "@/lib/config";
+import type { MemberPayload, MemberPatches } from '@/lib/types/apiRequests';
+import type { Member, WorkflowPreview } from '@/lib/types/apiResponses';
+import axios from '@/lib/clients/axios';
+import config from '@/lib/config';
 
 /**
  * Get all members

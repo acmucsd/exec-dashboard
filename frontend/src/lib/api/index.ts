@@ -1,1 +1,1 @@
-export * as MemberAPI from "./MemberAPI";
+export * as MemberAPI from './MemberAPI';

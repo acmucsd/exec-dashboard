@@ -27,10 +27,12 @@ function Modal({
 
   const focusables = () => {
     const modal = modalRef.current;
-    if (!modal) return [] as HTMLElement[];
+    if (!modal) {
+      return [] as HTMLElement[];
+    }
     return Array.from(
       modal.querySelectorAll<HTMLElement>(
-        "input:not(:disabled), select:not(:disabled), button:not(:disabled), summary",
+        'input:not(:disabled), select:not(:disabled), button:not(:disabled), summary',
       ),
     );
   };
@@ -49,13 +51,17 @@ function Modal({
   // the current values and can never cancel an in-flight apply.
   useEffect(() => {
     const modal = modalRef.current;
-    if (!modal) return;
+    if (!modal) {
+      return;
+    }
     const focusFirst = () => (focusables()[0] ?? modal).focus();
     const onFocusIn = (event: FocusEvent) => {
-      if (!modal.contains(event.target as Node)) focusFirst();
+      if (!modal.contains(event.target as Node)) {
+        focusFirst();
+      }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === 'Escape') {
         event.preventDefault();
         if (!busy) onEscape();
         return;
@@ -79,11 +85,11 @@ function Modal({
         firstControl.focus();
       }
     };
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('focusin', onFocusIn);
     return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('focusin', onFocusIn);
     };
   }, [busy, onEscape]);
 

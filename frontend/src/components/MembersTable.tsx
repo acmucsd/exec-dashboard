@@ -69,7 +69,8 @@ function MembersTable({
                       <span className="table-label">Personal:</span> {member.email}
                     </div>
                     <div className="table-secondary">
-                      <span className="table-label">ACM:</span> {member.acmEmail ?? "—"}
+                      <span className="table-label">ACM:</span>{' '}
+                      {member.acmEmail ?? '—'}
                     </div>
                   </td>
                   <td>{member.yearGraduating}</td>

@@ -21,21 +21,39 @@ export function getCommunity(member: Member) {
   return ACMCommunity.General;
 }
 export function isExec(member: Member) {
-  if (member.position == ACMPosition.President) return true;
-  if (member.position == ACMPosition.VP) return true;
+  if (member.position == ACMPosition.President) {
+    return true;
+  }
+  if (member.position == ACMPosition.VP) {
+    return true;
+  }
   return false;
 }
 export function isBoard(member: Member) {
-  if (member.position == ACMPosition.President) return true;
-  if (member.position == ACMPosition.VP) return true;
-  if (member.position == ACMPosition.Board) return true;
+  if (member.position == ACMPosition.President) {
+    return true;
+  }
+  if (member.position == ACMPosition.VP) {
+    return true;
+  }
+  if (member.position == ACMPosition.Board) {
+    return true;
+  }
   return false;
 }
 export function isBoardOrStaff(member: Member) {
-  if (member.position == ACMPosition.President) return true;
-  if (member.position == ACMPosition.VP) return true;
-  if (member.position == ACMPosition.Board) return true;
-  if (member.position == ACMPosition.Staff) return true;
+  if (member.position == ACMPosition.President) {
+    return true;
+  }
+  if (member.position == ACMPosition.VP) {
+    return true;
+  }
+  if (member.position == ACMPosition.Board) {
+    return true;
+  }
+  if (member.position == ACMPosition.Staff) {
+    return true;
+  }
   return false;
 }
 export function isOnATeam(member: Member) {

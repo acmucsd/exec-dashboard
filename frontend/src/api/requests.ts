@@ -3,7 +3,7 @@ export class HttpError extends Error {
 
   constructor(message: string, status: number) {
     super(message);
-    this.name = "HttpError";
+    this.name = 'HttpError';
     this.status = status;
   }
 }
@@ -12,16 +12,16 @@ const errorMessageFrom = async (response: Response, fallback: string) => {
   const body: unknown = await response.json().catch(() => null);
   if (typeof body === "object" && body !== null && "message" in body) {
     const message = body.message;
-    if (typeof message === "string") {
+    if (typeof message === 'string') {
       const failures =
-        "failures" in body && Array.isArray(body.failures)
+        'failures' in body && Array.isArray(body.failures)
           ? body.failures.flatMap((failure: unknown) =>
-              typeof failure === "object" &&
+              typeof failure === 'object' &&
               failure !== null &&
-              "email" in failure &&
-              typeof failure.email === "string" &&
-              "error" in failure &&
-              typeof failure.error === "string"
+              'email' in failure &&
+              typeof failure.email === 'string' &&
+              'error' in failure &&
+              typeof failure.error === 'string'
                 ? [`${failure.email}: ${failure.error}`]
                 : [],
             )
@@ -52,7 +52,7 @@ const request = async (
 };
 
 const jsonRequest = (
-  method: "POST" | "PUT" | "PATCH",
+  method: 'POST' | 'PUT' | 'PATCH',
   url: string,
   fallback: string,
   body?: unknown,
@@ -65,16 +65,16 @@ const jsonRequest = (
       ? { method, headers }
       : {
           method,
-          headers: { "Content-Type": "application/json", ...headers },
+          headers: { 'Content-Type': 'application/json', ...headers },
           body: JSON.stringify(body),
         },
   );
 
 export const get = (url: string, fallback: string) => request(url, fallback);
 
-export const post = jsonRequest.bind(null, "POST");
-export const put = jsonRequest.bind(null, "PUT");
-export const patch = jsonRequest.bind(null, "PATCH");
+export const post = jsonRequest.bind(null, 'POST');
+export const put = jsonRequest.bind(null, 'PUT');
+export const patch = jsonRequest.bind(null, 'PATCH');
 
 // delete is a reserved keyword
 export const httpDelete = (

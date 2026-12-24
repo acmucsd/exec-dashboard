@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import "./App.css";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import './App.css';
 import {
   applyMemberSnapshot,
   createMember,
@@ -308,12 +308,12 @@ function App() {
       }
       const url = URL.createObjectURL(
         new Blob([JSON.stringify(snapshot, null, 2)], {
-          type: "application/json",
+          type: 'application/json',
         }),
       );
-      const link = document.createElement("a");
+      const link = document.createElement('a');
       link.href = url;
-      link.download = "members-snapshot.json";
+      link.download = 'members-snapshot.json';
       document.body.append(link);
       link.click();
       link.remove();
