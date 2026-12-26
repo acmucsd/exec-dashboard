@@ -10,6 +10,10 @@ async function bootstrap() {
   });
   configureAuthSession(app);
   app.setGlobalPrefix('api');
-  await app.listen(env.PORT);
+  if (env.HOST) {
+    await app.listen(env.PORT, env.HOST);
+  } else {
+    await app.listen(env.PORT);
+  }
 }
 void bootstrap();

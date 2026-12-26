@@ -1,70 +1,36 @@
-# Exec Dashboard Local workflow
+# Exec Dashboard
 
-Since the Exec Dashboard depends on other ACM services, this repo root contains a `docker-compose` setup to conveniently run the dashboard and its dependencies locally.
+## Quick Start
 
-The `Makefile` provides commands for ease of use.
+Requires Node.js, Make, and Docker with Compose.
 
-## Services in local compose
+1. Configure Compose:
 
-- `exec-frontend`
-- `exec-backend`
-- `postgres`
-- `kartana`
-- `membership-portal`
-
-Only exec-dashboard frontend and backend are exposed to the host.
-
-## Quick start
-
-1. Configure compose env:
-
-   ```bash
+   ```sh
    cp .env.compose.example .env.compose
    # Edit as needed
    ```
 
 2. Configure backend env:
 
-   ```bash
+   ```sh
    cp backend/.env.example backend/.env
    # Edit as needed
+   # Make sure Postgres credentials match up with .env.compose
    ```
 
-3. Ensure dependent service env files exist:
-   - `../kartana/.env`
-   - `../membership-portal/.env`
+3. Configure `../kartana/.env` and `../membership-portal/.env` using the [Kartana](https://github.com/acmucsd/kartana#readme) and [Membership Portal](https://github.com/acmucsd/membership-portal#readme) setup instructions. Alternatively, put the files elseware (e.g. at the root of this repo) and set `KARTANA_ENV_FILE` and `MEMBERSHIP_PORTAL_ENV_FILE` in `.env.compose`.
+4. Install and start:
 
-   If your local paths differ, update `KARTANA_ENV_FILE` and `MEMBERSHIP_PORTAL_ENV_FILE` in `.env.compose`.
-
-   Set `KARTANA_API_SECRET` to the same strong secret in both `backend/.env` and `../kartana/.env`.
-
-   For Kartana in this stack, set `GOOGLE_SHEETS_KEY_FILE` to a JSON string in `../kartana/.env`.
-
-4. Start stack using remote Kartana/Membership Portal images:
-
-   ```bash
-   make up
+   ```sh
+   make install
+   make dev
    ```
 
-   `make up` always rebuilds Exec Dashboard images (`exec-backend`, `exec-frontend`).
+   To build Kartana and Membership Portal from local checkouts instead, use:
 
-## Use local images
+   ```sh
+   make dev-local
+   ```
 
-Set local build contexts in `.env.compose`, then run:
-
-```bash
-make up-local
-```
-
-This uses `docker-compose.local.yml` and rebuilds local images for Exec Dashboard, Kartana, and Membership Portal.
-
-## Env ownership
-
-- `.env.compose` is for compose wiring only (ports, image tags, build contexts, env-file paths).
-- `backend/.env` is for Exec Dashboard backend runtime config/secrets, including `KARTANA_API_SECRET`.
-- `../kartana/.env` is for Kartana runtime config/secrets.
-- `../membership-portal/.env` is for Membership Portal runtime config/secrets.
-
-When the same key appears in both `env_file` and compose `environment`, the compose `environment` value wins. This is only used for container-network overrides like internal hostnames and DB URLs.
-
-Membership Portal is overridden to use Docker Postgres networking (`RDS_HOST=postgres`, `RDS_PORT=5432`) and shared Postgres credentials from compose.
+5. Ctrl-C to stop Nest and Vite; `make down` to stop the containers.

@@ -21,6 +21,7 @@ const json = <Schema extends z.ZodType>(schema: Schema) =>
   });
 
 const envSchema = z.object({
+  HOST: z.preprocess(blankAsMissing, text.default('127.0.0.1')),
   PORT: port(0).default(3001).describe('an integer from 0 to 65535'),
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'log', 'debug', 'verbose'])

@@ -188,7 +188,7 @@ function MemberFormModal({
           <div className={styles.twoUp}>
             <label>
               <span>
-                ACM primary email{!editingMember ? ' (exact address)' : ''}
+                ACM primary email
                 {requiredMarker}
               </span>
               <input
