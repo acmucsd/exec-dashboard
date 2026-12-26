@@ -5,13 +5,21 @@ COMPOSE_BUILD = docker compose --env-file $(ENV_FILE) -f docker-compose.yml -f d
 
 .DEFAULT_GOAL := help
 
-.PHONY: help check-env up up-local down logs reset-db config config-build
+.PHONY: help lint format check-env up up-local down logs reset-db config config-build
 
 help: ## Show available commands
 	@printf "Exec Dashboard local workflow\n\n"
 	@printf "Usage: make <target> [ENV_FILE=.env.compose]\n\n"
 	@printf "Targets:\n"
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+lint: 
+	npm --prefix frontend run lint
+	npm --prefix backend run lint
+
+format: 
+	npm --prefix frontend run format
+	npm --prefix backend run format
 
 up: check-env ## Rebuild exec images; run remote Kartana/Membership Portal images
 	$(COMPOSE_BASE) up -d --build

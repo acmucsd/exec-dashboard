@@ -9,15 +9,20 @@ export interface Member {
   yearGraduating: number;
   email: string;
   acmEmail: string | null;
-  setupPassword?: string | null;
   githubUsername: string;
-  discordUserId: string;
+  discordUsername: string;
 }
 
-export function getCommunity(member: Member) {
-  if (member.team == ACMTeam.AI) return ACMCommunity.AI;
-  if (member.team == ACMTeam.Cyber) return ACMCommunity.Cyber;
-  if (member.team == ACMTeam.Hack) return ACMCommunity.Hack;
+export function getCommunity(member: Pick<Member, 'team'>) {
+  if (member.team == ACMTeam.AI) {
+    return ACMCommunity.AI;
+  }
+  if (member.team == ACMTeam.Cyber) {
+    return ACMCommunity.Cyber;
+  }
+  if (member.team == ACMTeam.Hack) {
+    return ACMCommunity.Hack;
+  }
   return ACMCommunity.General;
 }
 export function isExec(member: Member) {

@@ -1,11 +1,15 @@
-import 'dotenv/config';
-
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { env } from './env';
+import { configureAuthSession } from './modules/auth/auth.config';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const { AppModule } = await import('./app.module.js');
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    logger: env.LOG_LEVEL ? [env.LOG_LEVEL] : undefined,
+  });
+  configureAuthSession(app);
   app.setGlobalPrefix('api');
-  await app.listen(process.env.PORT ?? 3001);
+  await app.listen(env.PORT);
 }
 void bootstrap();

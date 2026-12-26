@@ -6,10 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
+    "lint": "eslint --cache --cache-strategy content --cache-location node_modules/.cache/eslint \"**/*.{ts,tsx,mjs,cjs,js,jsx}\"; prettier --check \"**/*.{ts,tsx,mjs,cjs,js,jsx,json,css,html}\"",
+    "preview": "vite preview",
+    "format": "eslint --fix \"**/*.{ts,tsx,mjs,cjs,js,jsx}\"; prettier --write \"**/*.{ts,tsx,mjs,cjs,js,jsx,json,css,html}\""
   },
   "dependencies": {
+    "@tanstack/match-sorter-utils": "^8.19.4",
+    "@tanstack/react-table": "^8.21.3",
     "axios": "^1.21.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
@@ -24,6 +27,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",
     "globals": "^17.7.0",
+    "prettier": "^3.10.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.62.0",
     "vite": "^8.1.1"

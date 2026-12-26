@@ -1,10 +1,9 @@
 const config = {
   api: {
-    baseUrl: import.meta.env.VITE_API_URL ?? '/api',
+    baseUrl: '/api',
     endpoints: {
       member: {
         member: '/members',
-        previewCreate: '/members/preview',
       },
     },
   },

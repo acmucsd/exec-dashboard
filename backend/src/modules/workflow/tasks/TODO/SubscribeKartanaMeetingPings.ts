@@ -1,19 +1,26 @@
-import { Task, TaskResult } from '@modules/workflow/types/Task';
+import {
+  taskSuccess,
+  type Task,
+  type TaskPlan,
+  type TaskResult,
+} from '../../types/Task';
 
-export default class SubscribeKartanaMeetingPings extends Task {
+export default class SubscribeKartanaMeetingPings implements Task<
+  [],
+  TaskPlan<never>,
+  void,
+  TaskResult
+> {
   label = 'Subscribe user to Kartana meeting pings';
-  requiresConfirmation = false;
 
-  async preview() {
-    await Promise.resolve();
-    return {
+  preview(): Promise<TaskPlan<never>> {
+    return Promise.resolve({
       description: 'No meeting-ping subscription changes are implemented yet.',
-    };
+      requiresConfirmation: false,
+    });
   }
 
-  async run(): Promise<TaskResult> {
-    // TODO
-    await Promise.resolve();
-    return this.TaskSuccess({ feedback: `TODO` });
+  run(): Promise<TaskResult> {
+    return Promise.resolve(taskSuccess(this.label, 'TODO'));
   }
 }

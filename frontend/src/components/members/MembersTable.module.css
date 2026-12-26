@@ -1,0 +1,115 @@
+.tableHeader,
+.tableHeaderActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.tableHeader {
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.tableHeaderActions {
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-inline-start: auto;
+}
+
+.tableHeaderActions input,
+.tableHeaderActions select {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid #d9e0e9;
+  border-radius: 8px;
+}
+
+:where(.tableWrap) table {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+:where(.tableWrap) th,
+:where(.tableWrap) td {
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #d9e0e9;
+  overflow-wrap: anywhere;
+}
+
+:where(.tableWrap) thead th {
+  background: #f1f5f9;
+  color: #374151;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.tableSort {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.tableSort:hover {
+  text-decoration: underline;
+}
+
+.tableSort span {
+  margin-inline-start: 0.2rem;
+}
+
+:where(.tableWrap) tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+:where(.tableWrap) tbody tr:hover,
+:where(.tableWrap) tbody tr:focus-within {
+  background: #f7faff;
+}
+
+:where(.tableWrap) tbody th,
+.tableRole {
+  min-width: 7rem;
+}
+
+.tableContact {
+  min-width: 12rem;
+}
+
+.tableGithub {
+  min-width: 8rem;
+}
+
+.tableDiscord {
+  min-width: 9.5rem;
+}
+
+.actionRow {
+  display: flex;
+  gap: 0.4rem;
+  width: max-content;
+  flex-wrap: nowrap;
+}
+
+.tableSecondary {
+  color: #4b5563;
+}
+
+.tableLabel {
+  color: #4b5563;
+  font-size: 0.75rem;
+  font-weight: 650;
+}

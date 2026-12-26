@@ -1,9 +1,13 @@
 import { z } from 'zod';
-import { POSITION_CHOICES, TEAM_CHOICES } from '@t/ACM';
-import type { MemberEntity } from '../member.entity';
-
-const EMAIL_PATTERN =
-  /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+import { isValidEmail } from '@lib/helpers';
+import { MANAGED_ROSTERS, TEAM_CHOICES } from '@t/ACM';
+import {
+  hasValidExecPosition,
+  hasValidRetiredPosition,
+  hasValidRosterTeam,
+  isAllowedPosition,
+  isMemberAtLargeOrRetired,
+} from '../helpers';
 
 export function memberStringWithMaxLength(max: number, base = z.string()) {
   return base.refine((value) => [...value].length <= max, {
@@ -22,16 +26,39 @@ function snapshotString(max: number) {
   );
 }
 
-const email = snapshotString(256).refine(
-  (value) => EMAIL_PATTERN.test(value.trim()),
-  'Must be an email.',
-);
+export function snapshotAccountEmail(row: unknown): string | undefined {
+  if (!row || typeof row !== 'object') {
+    return;
+  }
+  const intent = 'intent' in row ? row.intent : null;
+  if (
+    intent &&
+    typeof intent === 'object' &&
+    'action' in intent &&
+    intent.action === 'create' &&
+    'acmEmail' in intent &&
+    typeof intent.acmEmail === 'string' &&
+    isValidEmail(intent.acmEmail)
+  ) {
+    return intent.acmEmail;
+  }
+  if (
+    'acmEmail' in row &&
+    typeof row.acmEmail === 'string' &&
+    isValidEmail(row.acmEmail)
+  ) {
+    return row.acmEmail;
+  }
+}
 
-const nullableFields = {
-  acmEmail: email.nullable().default(null),
-  githubUsername: snapshotString(128).nullable().default(null),
-  discordUserId: snapshotString(128).nullable().default(null),
-};
+export function snapshotLocation(path: string, accountEmail?: string) {
+  return accountEmail ? `${accountEmail} (${path})` : path;
+}
+
+const snapshotEmail = snapshotString(256).refine(
+  isValidEmail,
+  'Must be an exact email address without surrounding whitespace.',
+);
 
 export const memberRequiredFieldSchemas = {
   firstName: snapshotString(128),
@@ -41,137 +68,137 @@ export const memberRequiredFieldSchemas = {
     'Must be an allowed team.',
   ),
   position: snapshotString(64).refine(
-    (value) => POSITION_CHOICES.some((choice: string) => choice === value),
+    isAllowedPosition,
     'Must be an allowed position.',
   ),
   yearGraduating: z.number().refine(Number.isInteger, 'Must be an integer.'),
-  email,
+  email: snapshotEmail,
 };
 
-const memberSchema = z.strictObject({
-  ...memberRequiredFieldSchemas,
-  ...nullableFields,
-});
-const snapshotSchema = z.strictObject({ members: z.array(memberSchema) });
-const memberFields = memberSchema.keyof().options;
+const workspaceUserId = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]{1,256}$/, 'Invalid Workspace user ID.');
+const intent = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('link'), workspaceUserId }),
+  z.strictObject({ action: z.literal('create'), acmEmail: snapshotEmail }),
+]);
+const memberSchema = z
+  .strictObject({
+    workspaceUserId: workspaceUserId.optional(),
+    acmEmail: snapshotEmail.nullable().default(null),
+    firstName: memberStringWithMaxLength(128),
+    lastName: memberStringWithMaxLength(128),
+    email: z.union([snapshotEmail, z.literal('')]).nullable(),
+    discordUsername: memberStringWithMaxLength(128).nullable().default(null),
+    githubUsername: memberStringWithMaxLength(128).nullable().default(null),
+    roster: z.enum([...MANAGED_ROSTERS, 'conflict']).optional(),
+    team: memberRequiredFieldSchemas.team.nullable().default(null),
+    position: memberRequiredFieldSchemas.position.nullable(),
+    graduationYear: z
+      .number()
+      .refine(Number.isSafeInteger, 'Must be a safe integer.')
+      .nullable(),
+    intent: intent.optional(),
+  })
+  .refine((row) => hasValidRosterTeam(row.roster, row.team), {
+    path: ['team'],
+    message: 'Member at Large and Retired cannot have a specific team.',
+  })
+  .refine((row) => hasValidExecPosition(row.team, row.position), {
+    path: ['position'],
+    message: 'Exec requires President or VP.',
+  })
+  .refine((row) => hasValidRetiredPosition(row.roster, row.position), {
+    path: ['position'],
+    message: 'Retired members must have a null position.',
+  });
+export const memberSnapshotRecordSchema = z.preprocess((input, ctx) => {
+  if (!input || typeof input !== 'object') {
+    return input;
+  }
+  let row = input;
+  if (
+    'roster' in row &&
+    isMemberAtLargeOrRetired(row.roster) &&
+    !('position' in row)
+  ) {
+    row = { ...row, position: null };
+  }
+  if ('yearGraduating' in row && !('graduationYear' in row)) {
+    const { yearGraduating, ...rest } = row;
+    row = { ...rest, graduationYear: yearGraduating };
+  }
+  if ('discordUserId' in row) {
+    if ('discordUsername' in row) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['discordUsername'],
+        message: 'Specify only one of "discordUsername" and "discordUserId".',
+      });
+      return z.NEVER;
+    }
+    const { discordUserId, ...rest } = row;
+    return { ...rest, discordUsername: discordUserId };
+  }
+  return row;
+}, memberSchema);
 
-export type MemberSnapshotRecord = z.infer<typeof memberSchema>;
+const snapshotSchema = z.strictObject({
+  members: z.array(memberSnapshotRecordSchema),
+  fullSnapshot: z.boolean().optional(),
+});
+
+export type MemberSnapshotRecord = z.infer<typeof memberSnapshotRecordSchema>;
 export type MemberSnapshot = z.infer<typeof snapshotSchema>;
 
 export interface MemberSnapshotIssue {
-  code: z.core.$ZodIssue['code'];
+  code: string;
   path: string;
+  accountEmail?: string;
   message: string;
 }
 
-export interface MemberSnapshotValidationResult {
+export function validateMemberSnapshot(document: unknown): {
   valid: boolean;
   issues: MemberSnapshotIssue[];
   snapshot: MemberSnapshot | null;
-}
-
-export function normalizeEmailKey(email: string): string {
-  return email.trim().toLowerCase();
-}
-
-export function memberToSnapshotRecord(
-  member: MemberEntity,
-): MemberSnapshotRecord {
-  return Object.fromEntries(
-    memberFields.map((field) => {
-      const value = member[field];
-      return [
-        field,
-        Object.hasOwn(nullableFields, field) &&
-        typeof value === 'string' &&
-        value.trim() === ''
-          ? null
-          : (value ?? null),
-      ];
-    }),
-  ) as MemberSnapshotRecord;
-}
-
-export function membersToSnapshot(
-  members: readonly MemberEntity[],
-): MemberSnapshot {
-  return {
-    members: members
-      .map(memberToSnapshotRecord)
-      .sort(
-        (left, right) =>
-          normalizeEmailKey(left.email).localeCompare(
-            normalizeEmailKey(right.email),
-          ) || left.firstName.localeCompare(right.firstName),
-      ),
-  };
-}
-
-export function validateMemberSnapshot(
-  document: unknown,
-): MemberSnapshotValidationResult {
-  const issues: MemberSnapshotIssue[] = [];
-  const rows: unknown[] =
-    isObject(document) && Array.isArray(document.members)
+} {
+  const result = snapshotSchema.safeParse(document);
+  if (result.success) {
+    return { valid: true, issues: [], snapshot: result.data };
+  }
+  const members: unknown[] =
+    document &&
+    typeof document === 'object' &&
+    'members' in document &&
+    Array.isArray(document.members)
       ? document.members
       : [];
-
-  const parsed = snapshotSchema.safeParse(document);
-  if (!parsed.success) {
-    for (const { code, path, message, ...issue } of parsed.error.issues) {
-      const [field, index, memberField] = path;
-      const at =
-        typeof index === 'number'
-          ? `members[${index}]${memberField === undefined ? '' : `.${String(memberField)}`}`
-          : field === undefined
-            ? '$'
-            : `$.${String(field)}`;
-
-      if ('keys' in issue) {
-        for (const key of issue.keys) issues.push(unknownKey(at, key));
-      } else {
-        issues.push({ code, path: at, message });
-      }
-    }
-  }
-
-  // check duplicate emails
-  const seen = new Map<string, number>();
-  rows.forEach((row: unknown, index) => {
-    // a valid email can be a duplicate even when another field in the row is invalid
-    const address = parsed.success
-      ? parsed.data.members[index].email
-      : isObject(row)
-        ? email.safeParse(row.email).data
+  const issues = result.error.issues.flatMap<MemberSnapshotIssue>((issue) => {
+    const [key, index] = issue.path;
+    const accountEmail =
+      key === 'members' && typeof index === 'number'
+        ? snapshotAccountEmail(members[index])
         : undefined;
-    if (address === undefined) return;
-
-    const key = normalizeEmailKey(address);
-    const first = seen.get(key);
-    if (first === undefined) {
-      seen.set(key, index);
-    } else {
-      issues.push({
-        code: 'custom',
-        path: `members[${index}].email`,
-        message: `Email already appears at members[${first}].`,
-      });
+    const metadata = {
+      code: issue.code,
+      ...(accountEmail ? { accountEmail } : {}),
+    };
+    const at = issue.path.reduce<string>(
+      (path, part) =>
+        typeof part === 'number'
+          ? `${path}[${part}]`
+          : `${path}.${String(part)}`,
+      '$',
+    );
+    if (issue.code === 'unrecognized_keys') {
+      return issue.keys.map((key) => ({
+        ...metadata,
+        path: `${at}.${key}`,
+        message: `Unknown key "${key}".`,
+      }));
     }
+    return [{ ...metadata, path: at, message: issue.message }];
   });
-
-  return parsed.success && issues.length === 0
-    ? { valid: true, issues: [], snapshot: parsed.data }
-    : { valid: false, issues, snapshot: null };
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function unknownKey(path: string, key: string): MemberSnapshotIssue {
-  return {
-    code: 'unrecognized_keys',
-    path: `${path}.${key}`,
-    message: `Unknown key "${key}".`,
-  };
+  return { valid: false, issues, snapshot: null };
 }

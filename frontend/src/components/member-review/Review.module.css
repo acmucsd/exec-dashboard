@@ -1,0 +1,217 @@
+.snapshotReviewList,
+.snapshotOmissionList,
+.operationReviewModal .operationCardList {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.snapshotReviewList {
+  max-height: 45vh;
+  overflow-y: auto;
+  padding: 0.15rem;
+}
+
+.snapshotMemberCard {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.snapshotMemberSummary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.snapshotMemberSummary::-webkit-details-marker {
+  display: none;
+}
+
+.snapshotMemberSummary::before {
+  content: '';
+  flex: none;
+  border-top: 0.3rem solid transparent;
+  border-bottom: 0.3rem solid transparent;
+  border-left: 0.4rem solid #6b7280;
+}
+
+.snapshotMemberCard[open] > .snapshotMemberSummary::before {
+  transform: rotate(90deg);
+}
+
+.snapshotMemberSummary:hover {
+  background: #f0f0f1;
+}
+
+.snapshotMemberSummary:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+.snapshotMemberIdentity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.snapshotMemberEmail {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: #4b5563;
+}
+
+.snapshotMemberBody {
+  padding: 0 1rem 1rem;
+}
+
+.snapshotOmissionList > li {
+  padding: 0.65rem 1rem;
+}
+
+.snapshotOmissionList h4 {
+  margin: 0;
+}
+
+.operationReviewModal {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.operationReviewModal .operationCardHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+}
+
+.operationReviewModal .operationCard {
+  margin-block: 0.75rem;
+  padding: 0.65rem 1rem;
+}
+
+.operationReviewModal .operationCard h3,
+.operationReviewModal .operationCardList .operationCard {
+  margin: 0;
+}
+
+.operationReviewModal .operationNotice p + p,
+.operationReviewModal .operationCardList .snapshotMemberBody p + p {
+  margin-top: 0.5rem;
+}
+
+.operationReviewModal .operationDetail {
+  white-space: pre-wrap;
+}
+
+.snapshotDiffList,
+.snapshotGroupList,
+.snapshotTaskList {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.snapshotDiffList li {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.8fr) minmax(0, 2fr);
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #e5e7eb;
+  overflow-wrap: anywhere;
+}
+
+.snapshotDiffLabel,
+.snapshotDiffBefore {
+  color: #4b5563;
+}
+
+.snapshotDiffValue,
+.snapshotGroupList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.65rem;
+  overflow-wrap: anywhere;
+}
+
+.snapshotGroupList li.snapshotGroupAdd {
+  color: #166534;
+}
+
+.snapshotMemberBody h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.snapshotMemberBody > p:first-child {
+  margin-top: 0.75rem;
+}
+
+.snapshotTaskList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.snapshotTaskList li > div {
+  min-width: 0;
+}
+
+.snapshotTaskList p {
+  margin: 0.2rem 0 0;
+  color: #4b5563;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.snapshotResultWarning {
+  padding: 0.75rem;
+  border: 1px solid #f0c36d;
+  border-radius: 8px;
+  background: #fff8e6;
+  color: #754900;
+}
+
+.snapshotConfirmCheck {
+  flex-direction: row;
+  align-items: center;
+  margin: 1rem 0 0.25rem;
+}
+
+.snapshotConfirmCheck input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  accent-color: #2563eb;
+}
+
+@media (max-width: 768px) {
+  .snapshotTaskList li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .snapshotDiffList li {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .snapshotMemberIdentity {
+    flex-direction: column;
+  }
+}

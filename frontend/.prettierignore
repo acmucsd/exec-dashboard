@@ -1,0 +1,12 @@
+dist/
+build/
+coverage/
+node_modules/
+package-lock.json
+
+secrets/
+.docker-data/
+.env
+.env.*
+
+.vscode/

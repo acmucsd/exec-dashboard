@@ -7,12 +7,17 @@ export enum ACMTeam {
   Finance = 'Finance',
   Hack = 'Hack',
   Hackathon = 'Hackathon',
+  Innovate = 'Innovate',
   Membership = 'Membership',
   Outreach = 'Outreach',
   Projects = 'Projects',
-  None = 'None', // presidents, mal, and non-board members
+  Exec = 'Exec',
+  None = 'None', // teamless input for upstream integrations
 }
 export const TEAM_CHOICES = Object.values(ACMTeam);
+
+export const MANAGED_ROSTERS = ['board', 'memberAtLarge', 'retired'] as const;
+export type ManagedRoster = (typeof MANAGED_ROSTERS)[number];
 
 export enum ACMCommunity {
   AI = 'AI',
@@ -31,3 +36,7 @@ export enum ACMPosition {
   Member = 'Member',
 }
 export const POSITION_CHOICES = Object.values(ACMPosition);
+
+export function isExecutivePosition(position: string | null) {
+  return position === ACMPosition.President || position === ACMPosition.VP;
+}

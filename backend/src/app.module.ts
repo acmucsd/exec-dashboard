@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule } from '@database/database.module';
 import { MemberModule } from '@domain/member/member.module';
-import { WorkflowModule } from './modules/workflow/workflow.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { DatabaseModule } from './modules/database/database.module';
 
 @Module({
-  imports: [DatabaseModule, MemberModule, WorkflowModule],
+  imports: [DatabaseModule, MemberModule, AuthModule],
 })
 export class AppModule {}

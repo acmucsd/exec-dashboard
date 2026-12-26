@@ -8,7 +8,7 @@ export interface Member {
   email: string;
   acmEmail: string | null;
   githubUsername: string;
-  discordUserId: string;
+  discordUsername: string;
 }
 
 export interface WorkflowTaskPreview {

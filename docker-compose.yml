@@ -29,12 +29,12 @@ services:
       - ./backend/.env
     environment:
       PORT: 3001
+      NODE_ENV: development
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB:-exec_dashboard}
       POSTGRES_USER: ${POSTGRES_USER:-exec_dashboard}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-exec_dashboard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-exec_dashboard}
       KARTANA_INTERNAL_URL: http://kartana:3001
       MEMBERSHIP_PORTAL_INTERNAL_URL: http://membership-portal:3000
     depends_on:
@@ -68,8 +68,6 @@ services:
     env_file:
       - ${KARTANA_ENV_FILE:-./.env.kartana}
     environment:
-      # Pin the in-container listener so it always matches the fixed internal URL above,
-      # overriding any INTERNAL_API_PORT the user's env_file may set.
       INTERNAL_API_PORT: 3001
     networks:
       - acm_internal
@@ -85,7 +83,6 @@ services:
       RDS_DATABASE: ${POSTGRES_DB:-exec_dashboard}
       RDS_USER: ${POSTGRES_USER:-exec_dashboard}
       RDS_PASSWORD: ${POSTGRES_PASSWORD:-exec_dashboard}
-      # Pin the in-container listener so it always matches the fixed internal URL above.
       PORT: 3000
     depends_on:
       postgres:
