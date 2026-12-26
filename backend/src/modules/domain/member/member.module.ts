@@ -1,14 +1,21 @@
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { MemberController } from './member.controller';
 import { MemberService } from './member.service';
-import { MemberEntity } from './member.entity';
-import { WorkflowModule } from '@modules/workflow/workflow.module';
+import { MemberChangeService } from './member-change.service';
+import { AuthModule } from '../../auth/auth.module';
+import { BoardDirectoryService } from './board-directory.service';
+import { PreviewConfirmationService } from '@modules/workflow/preview-confirmation.service';
 import { MemberSnapshotService } from './snapshot/memberSnapshot.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([MemberEntity]), WorkflowModule],
+  imports: [AuthModule],
   controllers: [MemberController],
-  providers: [MemberService, MemberSnapshotService],
+  providers: [
+    MemberService,
+    MemberChangeService,
+    BoardDirectoryService,
+    PreviewConfirmationService,
+    MemberSnapshotService,
+  ],
 })
 export class MemberModule {}

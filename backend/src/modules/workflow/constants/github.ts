@@ -9,8 +9,10 @@ export const GITHUB_TEAM: Record<ACMTeam, string | null> = {
   [ACMTeam.Finance]: null,
   [ACMTeam.Hack]: 'acm-hack',
   [ACMTeam.Hackathon]: null,
+  [ACMTeam.Innovate]: null,
   [ACMTeam.Membership]: null,
   [ACMTeam.Outreach]: 'acm-outreach',
   [ACMTeam.Projects]: null,
+  [ACMTeam.Exec]: null,
   [ACMTeam.None]: null,
 };

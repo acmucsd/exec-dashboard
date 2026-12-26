@@ -1,8 +1,9 @@
 import { google, gmail_v1, admin_directory_v1 } from 'googleapis';
+import { withLogging } from '@lib/google';
+import { env } from '../../../env';
 
 const auth = new google.auth.GoogleAuth({
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  credentials: JSON.parse(process.env.GOOGLE_CREDENTIALS!),
+  credentials: env.GOOGLE_CREDENTIALS,
   scopes: [
     'https://www.googleapis.com/auth/admin.directory.user',
     'https://www.googleapis.com/auth/admin.directory.group',
@@ -10,10 +11,12 @@ const auth = new google.auth.GoogleAuth({
     'https://www.googleapis.com/auth/admin.directory.orgunit.readonly',
   ],
   clientOptions: {
-    subject: process.env.GOOGLE_WORKSPACE_ADMIN,
+    subject: env.GOOGLE_WORKSPACE_ADMIN,
   },
 });
 
-export const googleAdminClient = new admin_directory_v1.Admin({ auth });
+export const googleAdminClient = withLogging(
+  new admin_directory_v1.Admin({ auth, timeout: 25_000 }),
+);
 
 export const gmailClient = new gmail_v1.Gmail({ auth });

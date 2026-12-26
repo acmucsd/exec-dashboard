@@ -1,0 +1,10 @@
+{
+  "name": "exec-dashboard",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently --kill-others --names backend,frontend \"npm --prefix backend run dev\" \"npm --prefix frontend run dev -- --port 5173 --strictPort\""
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

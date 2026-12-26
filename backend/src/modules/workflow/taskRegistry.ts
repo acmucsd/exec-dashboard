@@ -1,56 +1,57 @@
-import AssignGitHubMembership from './tasks/AssignGitHubMembership';
-import AssignGoogleWorkspaceGroups from './tasks/AssignGoogleWorkspaceGroups';
-import AssignGoogleWorkspaceOrgUnit from './tasks/AssignGoogleWorkspaceOrgUnit';
-import CreateOrgEmail from './tasks/CreateOrgEmail';
-import SendAccountSetupEmail from './tasks/SendAccountSetupEmail';
-import AssignKartanaRoles from './tasks/AssignKartanaRoles';
-import SubscribeKartanaMeetingPings from './tasks/TODO/SubscribeKartanaMeetingPings';
+import { AssignExternalMemberships } from './tasks/AssignExternalMemberships';
+import { DeleteWorkspaceMember } from './tasks/DeleteWorkspaceMember';
+import InviteToVaultwarden from './tasks/external-memberships/InviteToVaultwarden';
+import { ProvisionWorkspaceAccount } from './tasks/ProvisionWorkspaceAccount';
+import { ReconcileWorkspaceMember } from './tasks/ReconcileWorkspaceMember';
 import GrantMembershipPortalPerms from './tasks/TODO/GrantMembershipPortalPerms';
-import InviteToVaultwarden from './tasks/InviteToVaultwarden';
 import SendBoardAcceptanceEmail from './tasks/TODO/SendBoardAcceptanceEmail';
+import SubscribeKartanaMeetingPings from './tasks/TODO/SubscribeKartanaMeetingPings';
 import UpdateBoardGoogleSheet from './tasks/TODO/UpdateBoardGoogleSheet';
-import { Task } from './types/Task';
+import type { MemberWorkflowTask } from './types/MemberWorkflow';
+import type { Task } from './types/Task';
 
 export enum TaskId {
-  CreateOrgEmail = 'create_org_email',
-  SendAccountSetupEmail = 'send_account_setup_email',
-  AssignGoogleWorkspaceGroups = 'assign_gw_groups',
-  AssignGoogleWorkspaceOrgUnit = 'assign_gw_org_unit',
-  AssignGitHubMembership = 'assign_github_membership',
-  AssignKartanaRoles = 'assign_kartana_roles',
-  SubscribeKartanaMeetingPings = 'subscribe_kartana_pings',
-  GrantMembershipPortalPerms = 'grant_portal_perms',
+  ProvisionWorkspaceAccount = 'provisionWorkspaceAccount',
+  ReconcileWorkspaceMember = 'reconcileWorkspaceMember',
+  AssignExternalMemberships = 'assignExternalMemberships',
+  DeleteWorkspaceMember = 'deleteWorkspaceMember',
   InviteToVaultwarden = 'invite_to_vaultwarden',
-  SendBoardAcceptanceEmail = 'send_acceptance_email',
-  UpdateBoardGoogleSheet = 'update_google_sheet',
+  GrantMembershipPortalPerms = 'grantMembershipPortalPerms',
+  SendBoardAcceptanceEmail = 'sendBoardAcceptanceEmail',
+  SubscribeKartanaMeetingPings = 'subscribeKartanaMeetingPings',
+  UpdateBoardGoogleSheet = 'updateBoardGoogleSheet',
 }
 
 const tasks = {
-  [TaskId.CreateOrgEmail]: new CreateOrgEmail(),
-  [TaskId.SendAccountSetupEmail]: new SendAccountSetupEmail(),
-  [TaskId.AssignGoogleWorkspaceGroups]: new AssignGoogleWorkspaceGroups(),
-  [TaskId.AssignGoogleWorkspaceOrgUnit]: new AssignGoogleWorkspaceOrgUnit(),
-  [TaskId.AssignGitHubMembership]: new AssignGitHubMembership(),
-  [TaskId.AssignKartanaRoles]: new AssignKartanaRoles(),
-  [TaskId.SubscribeKartanaMeetingPings]: new SubscribeKartanaMeetingPings(),
-  [TaskId.GrantMembershipPortalPerms]: new GrantMembershipPortalPerms(),
+  [TaskId.ProvisionWorkspaceAccount]: new ProvisionWorkspaceAccount(),
+  [TaskId.ReconcileWorkspaceMember]: new ReconcileWorkspaceMember(),
+  [TaskId.AssignExternalMemberships]: new AssignExternalMemberships(),
+  [TaskId.DeleteWorkspaceMember]: new DeleteWorkspaceMember(),
   [TaskId.InviteToVaultwarden]: new InviteToVaultwarden(),
+
+  // TODO
+  [TaskId.GrantMembershipPortalPerms]: new GrantMembershipPortalPerms(),
   [TaskId.SendBoardAcceptanceEmail]: new SendBoardAcceptanceEmail(),
+  [TaskId.SubscribeKartanaMeetingPings]: new SubscribeKartanaMeetingPings(),
   [TaskId.UpdateBoardGoogleSheet]: new UpdateBoardGoogleSheet(),
-};
+} satisfies Record<TaskId, Task<never[], unknown, never, unknown>>;
+
+type Tasks = typeof tasks;
+export type MemberTaskId = {
+  [Id in keyof Tasks]: Tasks[Id] extends MemberWorkflowTask ? Id : never;
+}[keyof Tasks];
 
 export const TaskRegistry = {
-  getTask(taskId: TaskId): Task {
-    const task = tasks[taskId];
-    if (!task) {
+  getTask<Id extends TaskId>(taskId: Id): Tasks[Id] {
+    if (!Object.hasOwn(tasks, taskId)) {
       throw new Error(`Unknown task id: ${taskId}`);
     }
-    return task;
+    return tasks[taskId];
   },
-  listTasks(): Task[] {
+  listTasks() {
     return Object.values(tasks);
   },
   hasTask(taskId: TaskId): boolean {
-    return !!tasks[taskId];
+    return Object.hasOwn(tasks, taskId);
   },
 };

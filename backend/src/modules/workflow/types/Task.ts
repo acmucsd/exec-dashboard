@@ -1,57 +1,38 @@
-import { Member } from '../../../types/Member';
-import type { TaskId } from '../taskRegistry';
+import { Logger } from '@nestjs/common';
+
+export type TaskPlan<Payload, Details = never> = {
+  description?: string;
+  details?: Details;
+  payload?: Payload;
+  unavailable?: boolean;
+  requiresConfirmation?: boolean;
+};
 
 export type TaskResult =
-  | {
-      success: true;
-      feedback: string;
-      memberPatch?: Partial<Member>;
-    }
-  | {
-      success: false;
-      feedback: string;
-      error: Error | null;
-    };
+  | { success: true; feedback: string }
+  | { success: false; feedback: string; error: Error };
 
-export type TaskPreview = {
-  description: string;
-  requiresConfirmation?: boolean;
-  memberPatch?: Partial<Member>;
-};
+export interface Task<
+  PreviewArgs extends unknown[],
+  PreviewResult,
+  ApplyContext,
+  ApplyResult = void,
+> {
+  preview?(...args: PreviewArgs): PreviewResult | Promise<PreviewResult>;
+  run(context: ApplyContext): Promise<ApplyResult>;
+}
 
-export type WorkflowTaskPreview = TaskPreview & {
-  taskId: TaskId;
-  label: string;
-  requiresConfirmation: boolean;
-};
+const logger = new Logger('Task');
 
-export abstract class Task {
-  abstract readonly label: string;
-  abstract readonly requiresConfirmation: boolean;
-  abstract preview(member: Member): Promise<TaskPreview>;
-  abstract run(member: Member): Promise<TaskResult>;
+export function taskSuccess(label: string, feedback: string): TaskResult {
+  logger.log(`[${label}] OK: ${feedback}`);
+  return { success: true, feedback };
+}
 
-  protected TaskSuccess(params: {
-    feedback: string;
-    memberPatch?: Partial<Member>;
-  }): TaskResult {
-    console.log(`[${this.label}] OK: ${params.feedback}`);
-    return {
-      success: true,
-      feedback: params.feedback,
-      memberPatch: params.memberPatch,
-    };
-  }
-
-  protected TaskFailure(params: {
-    error: Error;
-    feedback: string;
-  }): TaskResult {
-    console.error(`[${this.label}] FAIL: ${params.feedback}`, params.error);
-    return {
-      success: false,
-      feedback: params.feedback,
-      error: params.error,
-    };
-  }
+export function taskFailure(
+  label: string,
+  params: { error: Error; feedback: string },
+): TaskResult {
+  logger.error(`[${label}] FAIL: ${params.feedback}`, params.error);
+  return { success: false, ...params };
 }

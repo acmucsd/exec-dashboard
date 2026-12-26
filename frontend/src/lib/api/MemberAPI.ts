@@ -1,116 +1,167 @@
-import type { MemberPayload, MemberPatches } from '@/lib/types/apiRequests';
-import type { Member, WorkflowPreview } from '@/lib/types/apiResponses';
-import axios from '@/lib/clients/axios';
+import type {
+  MemberRoster,
+  MemberSnapshot,
+  SnapshotApplyResult,
+  SnapshotRecord,
+  SnapshotPreview,
+} from '../../types';
 import config from '@/lib/config';
+import { get, httpDelete, patch, post } from '../clients/requests';
 
-/**
- * Get all members
- * @returns List of all members
- */
-export const getAllMembers = async (): Promise<Member[]> => {
-  const requestUrl = `${config.api.baseUrl}${config.api.endpoints.member.member}`;
-  const response = await axios.get<Member[]>(requestUrl);
-  return response.data;
+const membersUrl = `${config.api.baseUrl}${config.api.endpoints.member.member}`;
+const headers = (token: string) => ({
+  [config.header.workflowConfirmation]: token,
+});
+const memberUrl = (id: string) => `${membersUrl}/${encodeURIComponent(id)}`;
+
+/** Fetch the current member roster. */
+export const listMembers = () =>
+  get(membersUrl, 'Unable to load members') as Promise<MemberRoster>;
+
+/** Export the current member snapshot. */
+export const exportMemberSnapshot = async () => {
+  let warningCount = 0;
+  const snapshot = (await get(
+    `${membersUrl}/snapshot`,
+    'Unable to export member snapshot',
+    (response) => {
+      warningCount = Number(
+        response.headers.get('X-Directory-Warning-Count') ?? 0,
+      );
+    },
+  )) as MemberSnapshot;
+  return { snapshot, warningCount };
 };
 
 /**
- * Get a single member
+ * Preview changes from importing a member snapshot without applying them.
+ * @param snapshot Snapshot to import
+ * @returns Preview with a confirmation token if the import can be applied
+ */
+export const previewMemberSnapshot = (snapshot: MemberSnapshot) =>
+  post(
+    `${membersUrl}/snapshot/preview`,
+    'Unable to preview snapshot',
+    snapshot,
+  ) as Promise<SnapshotPreview>;
+
+/**
+ * Preview the changes that would create a member.
+ * @param record Proposed member details
+ * @returns Preview with a confirmation token if the change can be applied
+ */
+export const previewCreateMember = (record: SnapshotRecord) =>
+  post(
+    `${membersUrl}/preview`,
+    'Unable to preview member',
+    record,
+  ) as Promise<SnapshotPreview>;
+
+/**
+ * Preview changes to an existing member.
  * @param id Member ID
- * @returns The member
+ * @param record Proposed member details
+ * @returns Preview with a confirmation token if the change can be applied
  */
-export const getMember = async (id: number): Promise<Member> => {
-  const requestUrl = `${config.api.baseUrl}${config.api.endpoints.member.member}/${id}`;
-  const response = await axios.get<Member>(requestUrl);
-  return response.data;
-};
+export const previewUpdateMember = (id: string, record: SnapshotRecord) =>
+  post(
+    `${memberUrl(id)}/preview`,
+    'Unable to preview member',
+    record,
+  ) as Promise<SnapshotPreview>;
 
 /**
- * Preview the workflow tasks that would run when creating a member
- * @param member Member to be created
- * @returns Workflow preview with a confirmation ID
- */
-export const previewCreateMember = async (member: MemberPayload): Promise<WorkflowPreview> => {
-  const requestUrl = `${config.api.baseUrl}${config.api.endpoints.member.previewCreate}`;
-  const response = await axios.post<WorkflowPreview>(requestUrl, member);
-  return response.data;
-};
-
-/**
- * Preview the workflow tasks that would run when updating a member
+ * Preview resynchronizing a member's external assignments.
  * @param id Member ID
- * @param patches Member changes
- * @returns Workflow preview with a confirmation ID
+ * @returns Preview with a confirmation token if the resync can be applied
  */
-export const previewUpdateMember = async (
-  id: number,
-  patches: MemberPatches,
-): Promise<WorkflowPreview> => {
-  const requestUrl = `${config.api.baseUrl}${config.api.endpoints.member.member}/${id}/preview`;
-  const response = await axios.post<WorkflowPreview>(requestUrl, patches);
-  return response.data;
-};
+export const previewResyncMember = (id: string) =>
+  post(
+    `${memberUrl(id)}/resync/preview`,
+    'Unable to preview assignment resync',
+  ) as Promise<SnapshotPreview>;
 
 /**
- * Preview the workflow tasks that would run when deleting a member
+ * Apply a confirmed assignment resync.
  * @param id Member ID
- * @returns Workflow preview with a confirmation ID
+ * @param token Confirmation token from the resync preview
+ * @returns Apply result
  */
-export const previewDeleteMember = async (id: number): Promise<WorkflowPreview> => {
-  const requestUrl = `${config.api.baseUrl}${config.api.endpoints.member.member}/${id}/delete-preview`;
-  const response = await axios.post<WorkflowPreview>(requestUrl);
-  return response.data;
-};
+export const applyResyncMember = (id: string, token: string) =>
+  post(
+    `${memberUrl(id)}/resync`,
+    'Unable to resync assignments',
+    undefined,
+    headers(token),
+  ) as Promise<SnapshotApplyResult>;
 
 /**
- * Create a member
- * @param member Member to be created
- * @param confirmationId Workflow confirmation ID from a preview
- * @returns The created member
- */
-export const createMember = async (
-  member: MemberPayload,
-  confirmationId?: string,
-): Promise<Member> => {
-  const requestUrl = `${config.api.baseUrl}${config.api.endpoints.member.member}`;
-  const response = await axios.post<Member>(requestUrl, member, {
-    headers: confirmationId
-      ? { [config.header.workflowConfirmation]: confirmationId }
-      : undefined,
-  });
-  return response.data;
-};
-
-/**
- * Update a member
+ * Preview the effects of removing a member.
  * @param id Member ID
- * @param patches Member changes
- * @param confirmationId Workflow confirmation ID from a preview
- * @returns The updated member
+ * @returns Preview with a confirmation token if the removal can be applied
  */
-export const updateMember = async (
-  id: number,
-  patches: MemberPatches,
-  confirmationId?: string,
-): Promise<Member> => {
-  const requestUrl = `${config.api.baseUrl}${config.api.endpoints.member.member}/${id}`;
-  const response = await axios.patch<Member>(requestUrl, patches, {
-    headers: confirmationId
-      ? { [config.header.workflowConfirmation]: confirmationId }
-      : undefined,
-  });
-  return response.data;
-};
+export const previewRemoveMember = (id: string) =>
+  post(
+    `${memberUrl(id)}/delete/preview`,
+    'Unable to preview removal',
+  ) as Promise<SnapshotPreview>;
 
 /**
- * Delete a member
- * @param id Member ID
- * @param confirmationId Workflow confirmation ID from a preview
+ * Apply a confirmed snapshot import.
+ * @param snapshot Snapshot used in the preview
+ * @param token Confirmation token from the snapshot preview
+ * @returns Apply result
  */
-export const deleteMember = async (id: number, confirmationId?: string): Promise<void> => {
-  const requestUrl = `${config.api.baseUrl}${config.api.endpoints.member.member}/${id}`;
-  await axios.delete(requestUrl, {
-    headers: confirmationId
-      ? { [config.header.workflowConfirmation]: confirmationId }
-      : undefined,
-  });
-};
+export const applyMemberSnapshot = (snapshot: MemberSnapshot, token: string) =>
+  post(
+    `${membersUrl}/snapshot`,
+    'Unable to apply snapshot',
+    snapshot,
+    headers(token),
+  ) as Promise<SnapshotApplyResult>;
+
+/**
+ * Create a member using a confirmed preview.
+ * @param record Member details used in the preview
+ * @param token Confirmation token from the create preview
+ * @returns Apply result
+ */
+export const createMember = (record: SnapshotRecord, token: string) =>
+  post(
+    membersUrl,
+    'Unable to add member',
+    record,
+    headers(token),
+  ) as Promise<SnapshotApplyResult>;
+
+/**
+ * Update a member using a confirmed preview.
+ * @param id Member ID
+ * @param record Member details used in the preview
+ * @param token Confirmation token from the update preview
+ * @returns Apply result
+ */
+export const updateMember = (
+  id: string,
+  record: SnapshotRecord,
+  token: string,
+) =>
+  patch(
+    memberUrl(id),
+    'Unable to update member',
+    record,
+    headers(token),
+  ) as Promise<SnapshotApplyResult>;
+
+/**
+ * Remove a member using a confirmed preview.
+ * @param id Member ID
+ * @param token Confirmation token from the removal preview
+ * @returns Apply result
+ */
+export const removeMember = (id: string, token: string) =>
+  httpDelete(
+    memberUrl(id),
+    'Unable to remove member',
+    headers(token),
+  ) as Promise<SnapshotApplyResult>;

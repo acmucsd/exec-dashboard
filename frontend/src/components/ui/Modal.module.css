@@ -1,0 +1,64 @@
+.backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(17, 24, 39, 0.56);
+}
+
+.dialog {
+  box-sizing: border-box;
+  width: min(44rem, 100%);
+  max-height: min(88vh, 52rem);
+  overflow-y: auto;
+  padding: 1.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #fff;
+  color: #111827;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+  text-align: left;
+}
+
+.heading,
+.actions {
+  display: flex;
+  align-items: center;
+}
+
+.heading {
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.dialog.member {
+  width: min(48rem, 100%);
+}
+
+.member .heading {
+  margin-bottom: 1rem;
+}
+
+.member .actions {
+  margin-top: 1rem;
+}
+
+.dialog.snapshot {
+  width: min(58rem, 100%);
+}
+
+@media (max-width: 768px) {
+  .dialog {
+    padding: 1rem;
+  }
+}

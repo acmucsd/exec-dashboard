@@ -17,48 +17,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
-    networks:
-      - acm_internal
-
-  exec-backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    env_file:
-      - ./backend/.env
-    environment:
-      PORT: 3001
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB:-exec_dashboard}
-      POSTGRES_USER: ${POSTGRES_USER:-exec_dashboard}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-exec_dashboard}
-      KARTANA_INTERNAL_URL: http://kartana:3001
-      MEMBERSHIP_PORTAL_INTERNAL_URL: http://membership-portal:3000
-    depends_on:
-      postgres:
-        condition: service_healthy
-      kartana:
-        condition: service_started
-      membership-portal:
-        condition: service_started
     ports:
-      - ${EXEC_BACKEND_HOST_PORT:-3001}:3001
-    networks:
-      - acm_internal
-
-  exec-frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    depends_on:
-      exec-backend:
-        condition: service_started
-    ports:
-      - ${EXEC_FRONTEND_HOST_PORT:-5173}:80
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
     networks:
       - acm_internal
 
@@ -68,9 +28,9 @@ services:
     env_file:
       - ${KARTANA_ENV_FILE:-./.env.kartana}
     environment:
-      # Pin the in-container listener so it always matches the fixed internal URL above,
-      # overriding any INTERNAL_API_PORT the user's env_file may set.
       INTERNAL_API_PORT: 3001
+    ports:
+      - "127.0.0.1:${KARTANA_HOST_PORT:-3002}:3001"
     networks:
       - acm_internal
 
@@ -85,8 +45,9 @@ services:
       RDS_DATABASE: ${POSTGRES_DB:-exec_dashboard}
       RDS_USER: ${POSTGRES_USER:-exec_dashboard}
       RDS_PASSWORD: ${POSTGRES_PASSWORD:-exec_dashboard}
-      # Pin the in-container listener so it always matches the fixed internal URL above.
       PORT: 3000
+    ports:
+      - "127.0.0.1:${MEMBERSHIP_PORTAL_HOST_PORT:-3003}:3000"
     depends_on:
       postgres:
         condition: service_healthy
